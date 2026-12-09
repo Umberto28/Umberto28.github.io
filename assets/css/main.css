@@ -1123,7 +1123,6 @@ body.is-touch .tiles article .content {
   color: #1e1e24;
 }
 
-/* Adattamento per schermi mobile */
 @media (max-width: 480px) {
   .portfolio-notice {
     top: 12px;
