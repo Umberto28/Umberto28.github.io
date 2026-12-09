@@ -1094,6 +1094,45 @@ body.is-touch .tiles article .content {
 	display: none;
 }
 
+.portfolio-notice {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  max-width: 450px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 25px 25px;
+  background-color: #f59e0b;
+  color: #1e1e24;
+  border: 4px solid #1e1e24;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 25px;
+  line-height: 1.4;
+}
+
+.portfolio-notice__text {
+  margin: 0;
+  flex: 1;
+}
+
+.portfolio-notice__text strong {
+  color: #1e1e24;
+}
+
+/* Adattamento per schermi mobile */
+@media (max-width: 480px) {
+  .portfolio-notice {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+  }
+}
+
 /* ========================================
    MEDIA QUERIES
    ======================================== */
