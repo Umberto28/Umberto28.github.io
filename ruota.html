@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#090914">
+	<meta name="description" content="Gira la Ruota di Capodanno: un gioco a premi e penitenze per la notte di San Silvestro. Tutto nel browser, senza account.">
+	<title>Gira la Ruota di Capodanno</title>
+
+	<!-- Font: Outfit da Google Fonts -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
+
+	<link rel="stylesheet" href="assets/css/ruota-style.css">
+
+	<!-- Coriandoli (libreria leggera via CDN) + logica della ruota -->
+	<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+	<script src="assets/js/ruota-script.js" defer></script>
+</head>
+<body>
+	<div class="app">
+		<!-- Barra superiore: audio, titolo, modifica prove -->
+		<header class="barra">
+			<button type="button" id="btn-audio" class="icona-btn" aria-label="Disattiva audio" data-attivo="true">
+				<svg class="icona-audio-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+				<svg class="icona-audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+			</button>
+
+			<h1 class="titolo">
+				Ruota di CAPODANNO
+			</h1>
+
+			<button type="button" id="btn-modifica" class="icona-btn" aria-label="Modifica prove" aria-haspopup="dialog">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+			</button>
+		</header>
+
+		<!-- Palco: la ruota -->
+		<main class="palco">
+			<div class="ruota" id="ruota">
+				<div class="ruota-disco">
+					<canvas id="ruota-canvas" role="img" aria-label="Ruota della fortuna con le prove della serata"></canvas>
+				</div>
+				<div class="ruota-centro" aria-hidden="true"><span id="anno">2027</span></div>
+				<svg class="puntatore" id="puntatore" viewBox="0 0 60 80" aria-hidden="true">
+					<path d="M30 78 L6 30 A24 24 0 1 1 54 30 Z" fill="#ffffff" stroke="#090914" stroke-width="3" stroke-linejoin="round"/>
+					<circle cx="30" cy="30" r="10" fill="#ff2e93"/>
+				</svg>
+			</div>
+		</main>
+
+		<!-- Comandi principali -->
+		<footer class="comandi">
+			<button type="button" id="btn-gira" class="btn-gira" disabled>GIRA</button>
+		</footer>
+	</div>
+
+	<!-- Avviso temporaneo (toast) -->
+	<div id="avviso" class="avviso" role="status" aria-live="polite" popover="manual"></div>
+
+	<!-- ===================== MODALE RISULTATO ===================== -->
+	<dialog id="modale-risultato" class="modale modale-risultato" aria-labelledby="ris-titolo" aria-describedby="ris-descrizione">
+		<canvas class="coriandoli" id="coriandoli" aria-hidden="true"></canvas>
+		<div class="carta">
+			<span class="badge badge-grande" id="ris-badge">IMPREVISTO</span>
+			<h2 class="ris-titolo" id="ris-titolo">Titolo</h2>
+			<p class="ris-descrizione" id="ris-descrizione">Descrizione</p>
+			<form method="dialog">
+				<button type="submit" class="btn-gira btn-chiudi" autofocus>CHIUDI</button>
+			</form>
+		</div>
+	</dialog>
+
+	<!-- ===================== MODALE MODIFICA PROVE ===================== -->
+	<dialog id="modale-modifica" class="modale modale-modifica" aria-labelledby="titolo-modifica">
+		<div class="pannello">
+			<header class="pannello-testa">
+				<h2 id="titolo-modifica">Modifica prove</h2>
+				<button type="button" id="btn-chiudi-modifica" class="icona-btn" aria-label="Chiudi pannello">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+				</button>
+			</header>
+
+			<div class="pannello-corpo">
+				<p class="riepilogo" id="riepilogo"></p>
+
+				<!-- Composizione della ruota: quanti spicchi per categoria -->
+				<section class="sezione" aria-labelledby="titolo-composizione">
+					<ul class="composizione" id="composizione"></ul>
+				</section>
+
+				<!-- Catalogo delle prove da cui pescare -->
+				<section class="sezione" aria-labelledby="titolo-catalogo">
+					<h3 id="titolo-catalogo" class="riepilogo">Catalogo prove</h3>
+
+				<button type="button" id="btn-nuova" class="btn-secondario btn-largo">+ Aggiungi prova</button>
+
+				<!-- Modulo usato sia per aggiungere sia per modificare -->
+				<form id="form-prova" class="form-prova" hidden>
+					<h3 id="titolo-form">Nuova prova</h3>
+					<input type="hidden" name="id">
+
+					<label>
+						Titolo (mostrato nel pop-up)
+						<input type="text" name="titolo" required maxlength="60" placeholder="Es. Brindisi lampo" autocomplete="off">
+					</label>
+
+					<label>
+						Descrizione (mostrata nel pop-up)
+						<textarea name="descrizione" rows="3" maxlength="500" placeholder="Es. Alza il bicchiere e improvvisa un brindisi di 20 secondi…"></textarea>
+					</label>
+
+					<label>
+						Categoria
+						<select name="categoria"></select>
+					</label>
+
+					<div class="form-azioni">
+						<button type="button" id="btn-annulla" class="btn-contorno">Annulla</button>
+						<button type="submit" class="btn-primario">Salva prova</button>
+					</div>
+				</form>
+
+				<ul class="elenco-prove" id="elenco-prove" aria-label="Elenco delle prove"></ul>
+				</section>
+			</div>
+
+			<footer class="pannello-piede">
+				<button type="button" id="btn-ripristina" class="btn-contorno btn-pericolo btn-largo">Ripristina predefiniti</button>
+			</footer>
+		</div>
+	</dialog>
+
+	<!-- Modello per una riga dell'elenco prove -->
+	<template id="tpl-prova">
+		<li class="prova-item">
+			<div class="prova-testa">
+				<span class="badge"></span>
+			</div>
+			<p class="prova-titolo"></p>
+			<p class="prova-descrizione"></p>
+			<div class="prova-azioni">
+				<button type="button" class="btn-piccolo" data-azione="modifica">Modifica</button>
+				<button type="button" class="btn-piccolo btn-pericolo" data-azione="elimina">Elimina</button>
+			</div>
+		</li>
+	</template>
+</body>
+</html>

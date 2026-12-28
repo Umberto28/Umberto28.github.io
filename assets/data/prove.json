@@ -1,0 +1,78 @@
+{
+  "_leggimi": [
+    "DATI PREDEFINITI DELLA 'RUOTA DI CAPODANNO'.",
+    "1) 'spicchi': quanti spicchi ha ogni categoria sulla ruota. Tutti gli spicchi hanno la stessa ampiezza,",
+    "   quindi la probabilita di una categoria = suoi spicchi / spicchi totali. Lo script li dispone alternando le categorie.",
+    "   Configurazione iniziale: 6 minigioco + 4 imprevisto + 1 bonus = 11 spicchi (minigioco alternato a imprevisto/bonus).",
+    "2) 'prove': il CATALOGO. Sugli spicchi c'e scritta solo la categoria; quando la ruota si ferma viene pescata",
+    "   a caso una prova di quella categoria (senza ripetizioni finche non sono uscite tutte).",
+    "   Campi di ogni prova:",
+    "     id          -> identificativo univoco (stringa o numero, non ripeterlo).",
+    "     titolo      -> titolo breve mostrato in grande nel pop-up.",
+    "     descrizione -> spiegazione completa mostrata nel pop-up.",
+    "     categoria   -> 'imprevisto' | 'minigioco' | 'bonus' (colori e scritte in assets/js/ruota-script.js, costante CATEGORIE).",
+    "NB: le modifiche fatte dal pannello 'Modifica prove' vengono salvate nel browser (localStorage) e hanno la precedenza su questo file. Usa 'Ripristina predefiniti' per tornare a questi dati."
+  ],
+  "versione": 2,
+  "spicchi": {
+    "minigioco": 6,
+    "imprevisto": 5,
+    "bonus": 1
+  },
+  "prove": [
+    {
+      "id": "imp-1",
+      "titolo": "Brindisi lampo",
+      "descrizione": "Alza il bicchiere e improvvisa un brindisi di almeno 20 secondi dedicato alla persona alla tua destra. Vietato dire la parola \"auguri\"!",
+      "categoria": "imprevisto"
+    },
+    {
+      "id": "imp-2",
+      "titolo": "Buon proposito",
+      "descrizione": "Dichiara ad alta voce il tuo buon proposito più improbabile per il nuovo anno. Il gruppo vota se è credibile: se non lo è, devi dirne un altro (ancora più assurdo).",
+      "categoria": "imprevisto"
+    },
+    {
+      "id": "imp-3",
+      "titolo": "Cambio di posto",
+      "descrizione": "Il gruppo sceglie una persona con cui devi scambiarti di posto (e di cappellino o accessorio di Capodanno, se ce l'avete). Restate così fino al prossimo giro.",
+      "categoria": "imprevisto"
+    },
+    {
+      "id": "imp-4",
+      "titolo": "Trenino!",
+      "descrizione": "Fai partire una canzone scelta dal gruppo e guida un trenino per tutta la stanza per 30 secondi. Chi non si aggancia beve un sorso d'acqua... in piedi su una gamba.",
+      "categoria": "imprevisto"
+    },
+    {
+      "id": "imp-5",
+      "titolo": "Auguri da VIP",
+      "descrizione": "Fai gli auguri di buon anno imitando un personaggio famoso (cantante, politico, attore, conduttore...). Gli altri hanno 30 secondi per indovinare chi sei.",
+      "categoria": "imprevisto"
+    },
+    {
+      "id": "min-1",
+      "titolo": "Mimo dell'anno",
+      "descrizione": "Mima un evento dell'anno appena trascorso: un film, una canzone, una notizia o un momento epico del gruppo. Gli altri hanno 60 secondi per indovinare. Se ci riescono, scegli tu chi gira la ruota al prossimo turno.",
+      "categoria": "minigioco"
+    },
+    {
+      "id": "min-2",
+      "titolo": "Canta il tormentone",
+      "descrizione": "Canticchia il ritornello di un tormentone dell'anno usando solo \"na-na-na\", senza parole. Chi indovina per primo vince un brindisi d'onore; se nessuno indovina entro 30 secondi, il brindisi lo offri tu.",
+      "categoria": "minigioco"
+    },
+    {
+      "id": "min-3",
+      "titolo": "Countdown perfetto",
+      "descrizione": "Sfida a due (scegli tu l'avversario): chiudete gli occhi e dite \"Stop!\" quando pensate che siano passati esattamente 10 secondi. Un giudice cronometra col telefono. Vince chi si avvicina di più; chi perde fa il conto alla rovescia di mezzanotte da solo, a voce altissima.",
+      "categoria": "minigioco"
+    },
+    {
+      "id": "bon-1",
+      "titolo": "Jolly di mezzanotte",
+      "descrizione": "Hai vinto il JOLLY! Puoi saltare una prova futura a tua scelta oppure regalarla a un altro giocatore. Tienilo stretto: vale fino allo scoccare della mezzanotte!",
+      "categoria": "bonus"
+    }
+  ]
+}
