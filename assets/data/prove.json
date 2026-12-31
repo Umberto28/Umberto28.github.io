@@ -22,56 +22,98 @@
   "prove": [
     {
       "id": "imp-1",
-      "titolo": "Brindisi lampo",
-      "descrizione": "Alza il bicchiere e improvvisa un brindisi di almeno 20 secondi dedicato alla persona alla tua destra. Vietato dire la parola \"auguri\"!",
+      "titolo": "Buffalo",
+      "descrizione": "Chi tiene il bicchiere con la mano destra deve bere.",
       "categoria": "imprevisto"
     },
     {
       "id": "imp-2",
-      "titolo": "Buon proposito",
-      "descrizione": "Dichiara ad alta voce il tuo buon proposito più improbabile per il nuovo anno. Il gruppo vota se è credibile: se non lo è, devi dirne un altro (ancora più assurdo).",
+      "titolo": "Eye contact",
+      "descrizione": "Fino al prossimo imprevisto chi si guarda negli occhi deve bere.",
       "categoria": "imprevisto"
     },
     {
       "id": "imp-3",
-      "titolo": "Cambio di posto",
-      "descrizione": "Il gruppo sceglie una persona con cui devi scambiarti di posto (e di cappellino o accessorio di Capodanno, se ce l'avete). Restate così fino al prossimo giro.",
+      "titolo": "Cambio bicchiere",
+      "descrizione": "",
       "categoria": "imprevisto"
     },
     {
       "id": "imp-4",
-      "titolo": "Trenino!",
-      "descrizione": "Fai partire una canzone scelta dal gruppo e guida un trenino per tutta la stanza per 30 secondi. Chi non si aggancia beve un sorso d'acqua... in piedi su una gamba.",
+      "titolo": "Parola Vietata",
+      "descrizione": "Si sceglie una parola che non si può usare per il resto della partita. Chi la usa beve.",
       "categoria": "imprevisto"
     },
     {
       "id": "imp-5",
-      "titolo": "Auguri da VIP",
-      "descrizione": "Fai gli auguri di buon anno imitando un personaggio famoso (cantante, politico, attore, conduttore...). Gli altri hanno 30 secondi per indovinare chi sei.",
+      "titolo": "Dona un sorso",
+      "descrizione": "",
+      "categoria": "imprevisto"
+    },
+    {
+      "id": "imp-6",
+      "titolo": "Nuova regola",
+      "descrizione": "Si sceglie una regola da seguire fino alla fine della partita.",
+      "categoria": "imprevisto"
+    },
+    {
+      "id": "imp-7",
+      "titolo": "Fotografo",
+      "descrizione": "Un giocatore deve fare una foto a un altro, senza farsi vedere.",
+      "categoria": "imprevisto"
+    },
+    {
+      "id": "imp-8",
+      "titolo": "Bicchiere pieno",
+      "descrizione": "Il giocatore con il bicchiere più pieno deve bere.",
       "categoria": "imprevisto"
     },
     {
       "id": "min-1",
-      "titolo": "Mimo dell'anno",
-      "descrizione": "Mima un evento dell'anno appena trascorso: un film, una canzone, una notizia o un momento epico del gruppo. Gli altri hanno 60 secondi per indovinare. Se ci riescono, scegli tu chi gira la ruota al prossimo turno.",
+      "titolo": "Cup Flip",
+      "descrizione": "Tutti devono flippare un bicchiere dal bordo del tavolo. Gli ultimi 4 che ci riescono, bevono.",
       "categoria": "minigioco"
     },
     {
       "id": "min-2",
-      "titolo": "Canta il tormentone",
-      "descrizione": "Canticchia il ritornello di un tormentone dell'anno usando solo \"na-na-na\", senza parole. Chi indovina per primo vince un brindisi d'onore; se nessuno indovina entro 30 secondi, il brindisi lo offri tu.",
+      "titolo": "Riempi il bicchio",
+      "descrizione": "A turno ognuno riempe un bicchiere di un sorso. Chi fa uscire il contenuto beve.",
       "categoria": "minigioco"
     },
     {
       "id": "min-3",
-      "titolo": "Countdown perfetto",
-      "descrizione": "Sfida a due (scegli tu l'avversario): chiudete gli occhi e dite \"Stop!\" quando pensate che siano passati esattamente 10 secondi. Un giudice cronometra col telefono. Vince chi si avvicina di più; chi perde fa il conto alla rovescia di mezzanotte da solo, a voce altissima.",
+      "titolo": "Carta più bassa",
+      "descrizione": "Tutti pescano una carta. Chi ha la carta più bassa beve.",
+      "categoria": "minigioco"
+    },
+    {
+      "id": "min-4",
+      "titolo": "Corsa dei cavalli",
+      "descrizione": "Gioco a squadre con le carte. Si mettono i 4 cavalli in fila e 10 carte coperte in colonna affianco ai cavalli. A turno si girano le carte e si muove il cavallo dello stesso seme della carta uscita, fino al traguardo. ",
+      "categoria": "minigioco"
+    },
+    {
+      "id": "min-5",
+      "titolo": "Bisca dei polli",
+      "descrizione": "Tutti si accovacciano e devono restare in equilibrio. Gli altri devono cercare di farli cadere.",
+      "categoria": "minigioco"
+    },
+    {
+      "id": "min-6",
+      "titolo": "Categoria",
+      "descrizione": "Si sceglie una categoria a caso di qualcosa e a turno ogni giocatore deve dire un nome rientrante nella categoria. Chi ripete un nome già detto o non ne ha più beve.",
+      "categoria": "minigioco"
+    },
+    {
+      "id": "min-7",
+      "titolo": "Canzoniere",
+      "descrizione": "A turno si mette una canzone e si deve indovinare titolo e artista.",
       "categoria": "minigioco"
     },
     {
       "id": "bon-1",
-      "titolo": "Jolly di mezzanotte",
-      "descrizione": "Hai vinto il JOLLY! Puoi saltare una prova futura a tua scelta oppure regalarla a un altro giocatore. Tienilo stretto: vale fino allo scoccare della mezzanotte!",
+      "titolo": "Bevono tutti!",
+      "descrizione": "Hai vinto il JOLLY! Bevono tutti!",
       "categoria": "bonus"
     }
   ]
