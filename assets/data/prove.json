@@ -11,9 +11,10 @@
     "     titolo      -> titolo breve mostrato in grande nel pop-up.",
     "     descrizione -> spiegazione completa mostrata nel pop-up.",
     "     categoria   -> 'imprevisto' | 'minigioco' | 'bonus' (colori e scritte in assets/js/ruota-script.js, costante CATEGORIE).",
+    "     giocatori   -> quanti giocatori scegliere a caso dalla lista (0 = tutti, 1..15 = numero specifico).",
     "NB: le modifiche fatte dal pannello 'Modifica prove' vengono salvate nel browser (localStorage) e hanno la precedenza su questo file. Usa 'Ripristina predefiniti' per tornare a questi dati."
   ],
-  "versione": 2,
+  "versione": 3,
   "spicchi": {
     "minigioco": 6,
     "imprevisto": 5,
@@ -23,98 +24,121 @@
     {
       "id": "imp-1",
       "titolo": "Buffalo",
-      "descrizione": "Chi tiene il bicchiere con la mano destra deve bere.",
-      "categoria": "imprevisto"
+      "descrizione": "Si beve solo con la mano sinistra: chi viene beccato a usare la destra beve un sorso.",
+      "categoria": "imprevisto",
+      "giocatori": 0
     },
     {
       "id": "imp-2",
       "titolo": "Eye contact",
-      "descrizione": "Fino al prossimo imprevisto chi si guarda negli occhi deve bere.",
-      "categoria": "imprevisto"
+      "descrizione": "Fino al prossimo imprevisto, vietato guardarsi negli occhi: chi incrocia lo sguardo di un altro beve.",
+      "categoria": "imprevisto",
+      "giocatori": 0
     },
     {
       "id": "imp-3",
       "titolo": "Cambio bicchiere",
-      "descrizione": "",
-      "categoria": "imprevisto"
+      "descrizione": "I due giocatori estratti devono scambiarsi il bicchiere.",
+      "categoria": "imprevisto",
+      "giocatori": 2
     },
     {
       "id": "imp-4",
       "titolo": "Parola Vietata",
-      "descrizione": "Si sceglie una parola che non si può usare per il resto della partita. Chi la usa beve.",
-      "categoria": "imprevisto"
+      "descrizione": "Il giocatore estratto sceglie una parola vietata per tutta la partita: chi la pronuncia beve.",
+      "categoria": "imprevisto",
+      "giocatori": 1
     },
     {
       "id": "imp-5",
       "titolo": "Dona un sorso",
-      "descrizione": "",
-      "categoria": "imprevisto"
+      "descrizione": "Il giocatore estratto sceglie un altro giocatore a cui far bere un sorso.",
+      "categoria": "imprevisto",
+      "giocatori": 1
     },
     {
       "id": "imp-6",
       "titolo": "Nuova regola",
-      "descrizione": "Si sceglie una regola da seguire fino alla fine della partita.",
-      "categoria": "imprevisto"
+      "descrizione": "Il giocatore estratto inventa una regola valida fino a fine partita: chi non la rispetta beve.",
+      "categoria": "imprevisto",
+      "giocatori": 1
     },
     {
       "id": "imp-7",
       "titolo": "Fotografo",
-      "descrizione": "Un giocatore deve fare una foto a un altro, senza farsi vedere.",
-      "categoria": "imprevisto"
+      "descrizione": "Il primo giocatore deve fotografare il secondo senza farsi scoprire: se ci riesce beve il fotografato, altrimenti il fotografo.",
+      "categoria": "imprevisto",
+      "giocatori": 2
     },
     {
       "id": "imp-8",
       "titolo": "Bicchiere pieno",
-      "descrizione": "Il giocatore con il bicchiere più pieno deve bere.",
-      "categoria": "imprevisto"
+      "descrizione": "Confrontate i bicchieri: chi ha il bicchiere più pieno beve un sorso.",
+      "categoria": "imprevisto",
+      "giocatori": 0
     },
     {
       "id": "min-1",
       "titolo": "Cup Flip",
-      "descrizione": "Tutti devono flippare un bicchiere dal bordo del tavolo. Gli ultimi 4 che ci riescono, bevono.",
-      "categoria": "minigioco"
+      "descrizione": "Ribalta il bicchiere dal bordo del tavolo finché non atterra a testa in giù. Gli ultimi 4 che ci riescono bevono.",
+      "categoria": "minigioco",
+      "giocatori": 0
     },
     {
       "id": "min-2",
       "titolo": "Riempi il bicchio",
-      "descrizione": "A turno ognuno riempe un bicchiere di un sorso. Chi fa uscire il contenuto beve.",
-      "categoria": "minigioco"
+      "descrizione": "A turno versate un po' di liquido in un bicchiere centrale: chi lo fa traboccare beve.",
+      "categoria": "minigioco",
+      "giocatori": 0
     },
     {
       "id": "min-3",
       "titolo": "Carta più bassa",
-      "descrizione": "Tutti pescano una carta. Chi ha la carta più bassa beve.",
-      "categoria": "minigioco"
+      "descrizione": "Tutti pescano una carta coperta e la girano insieme: chi ha la carta più bassa beve.",
+      "categoria": "minigioco",
+      "giocatori": 0
     },
     {
       "id": "min-4",
       "titolo": "Corsa dei cavalli",
-      "descrizione": "Gioco a squadre con le carte. Si mettono i 4 cavalli in fila e 10 carte coperte in colonna affianco ai cavalli. A turno si girano le carte e si muove il cavallo dello stesso seme della carta uscita, fino al traguardo. ",
-      "categoria": "minigioco"
+      "descrizione": "Ognuno punta su un seme. Mettete i 4 cavalli in fila con 10 carte coperte di lato e pescate dal mazzo: ogni carta fa avanzare il proprio seme fino al traguardo. Chi perde beve.",
+      "categoria": "minigioco",
+      "giocatori": 0
     },
     {
       "id": "min-5",
       "titolo": "Bisca dei polli",
-      "descrizione": "Tutti si accovacciano e devono restare in equilibrio. Gli altri devono cercare di farli cadere.",
-      "categoria": "minigioco"
+      "descrizione": "Tutti accovacciati sulle punte in equilibrio: provate a farvi cadere a vicenda con le mani. Chi tocca terra beve.",
+      "categoria": "minigioco",
+      "giocatori": 0
     },
     {
       "id": "min-6",
       "titolo": "Categoria",
-      "descrizione": "Si sceglie una categoria a caso di qualcosa e a turno ogni giocatore deve dire un nome rientrante nella categoria. Chi ripete un nome già detto o non ne ha più beve.",
-      "categoria": "minigioco"
+      "descrizione": "Scegliete una categoria (es. marche d'auto) e a turno dite un elemento valido: chi ripete o si blocca beve.",
+      "categoria": "minigioco",
+      "giocatori": 0
     },
     {
       "id": "min-7",
       "titolo": "Canzoniere",
-      "descrizione": "A turno si mette una canzone e si deve indovinare titolo e artista.",
-      "categoria": "minigioco"
+      "descrizione": "Fate partire una canzone a caso: il primo che indovina titolo e artista assegna un sorso; se nessuno indovina, bevono tutti.",
+      "categoria": "minigioco",
+      "giocatori": 0
+    },
+    {
+      "id": "min-8",
+      "titolo": "Spelling",
+      "descrizione": "A turno ogni giocatore deve fare lo spelling del nome del giocatore alla sua sinistra: chi sbaglia beve.",
+      "categoria": "minigioco",
+      "giocatori": 0
     },
     {
       "id": "bon-1",
       "titolo": "Bevono tutti!",
-      "descrizione": "Hai vinto il JOLLY! Bevono tutti!",
-      "categoria": "bonus"
+      "descrizione": "Brindisi di gruppo: alzano il bicchiere e bevono tutti insieme!",
+      "categoria": "bonus",
+      "giocatori": 0
     }
   ]
 }

@@ -15,7 +15,8 @@
               "id": "imp-1",                 // identificativo univoco
               "titolo": "Brindisi lampo",    // titolo grande nel pop-up
               "descrizione": "…",            // spiegazione nel pop-up
-              "categoria": "imprevisto"      // chiave di CATEGORIE (sotto)
+              "categoria": "imprevisto",      // chiave di CATEGORIE (sotto)
+              "giocatori": 0                 // quanti giocatori scegliere a caso (0 = tutti)
             }
           ]
         }
@@ -31,6 +32,10 @@
    4. La ruota è disegnata UNA volta su <canvas>; durante il giro si ruota
       solo l'elemento via CSS transform (fluido anche su smartphone).
    5. Audio: tutti i suoni sono sintetizzati con la Web Audio API (nessun mp3).
+   6. Giocatori: al primo avvio un pop-up obbligatorio chiede da 2 a 15 nomi
+      (salvati in localStorage, chiave CONFIG.chiaveGiocatori). Ogni prova
+      indica quanti giocatori coinvolgere ("giocatori": 0 = tutti); vengono
+      scelti a rotazione equa: chi non ha ancora giocato ha la precedenza.
 
    DOVE MODIFICARE
    - Categorie, colori, etichette e spicchi predefiniti -> costante CATEGORIE.
@@ -46,8 +51,12 @@
 	   ---------------------------------------------------------------------- */
 	const CONFIG = {
 		percorsoJSON: 'assets/data/prove.json',   // dati predefiniti
-		chiaveStorage: 'ruotaCapodanno.dati.v2',  // salvataggio locale nel browser
+		chiaveStorage: 'ruotaCapodanno.dati.v3',  // salvataggio locale nel browser
 		chiaveAudio: 'ruotaCapodanno.audio',      // preferenza audio on/off
+		chiaveGiocatori: 'ruotaCapodanno.giocatori.v1', // elenco giocatori della serata
+		minimoGiocatori: 2,        // giocatori minimi richiesti
+		massimoGiocatori: 15,      // giocatori massimi ammessi
+		lunghezzaMaxNome: 20,      // caratteri massimi per nome
 		durataGiro: 5600,          // durata del giro in ms (+ fino a 800 ms casuali)
 		durataGiroRidotta: 2200,   // durata se l'utente preferisce meno animazioni
 		giriMinimi: 5,             // giri completi minimi prima di fermarsi
@@ -119,7 +128,9 @@
 		ultimaUscita: {},        // { [categoria]: id } per evitare la stessa prova 2 volte di fila al rimescolo
 		rotazione: 0,            // rotazione corrente della ruota (radianti, senso orario)
 		inGiro: false,
-		indiceSotto: -1          // spicchio attualmente sotto il puntatore (per il tic-tac)
+		indiceSotto: -1,         // spicchio attualmente sotto il puntatore (per il tic-tac)
+		giocatori: [],           // nomi dei giocatori della serata
+		giaScelti: new Set()     // giocatori già chiamati nel giro di rotazione corrente
 	};
 
 	/* ----------------------------------------------------------------------
@@ -141,11 +152,24 @@
 		risMazzo: $('#ris-mazzo'),
 		risTitolo: $('#ris-titolo'),
 		risDescrizione: $('#ris-descrizione'),
+		risGiocatori: $('#ris-giocatori'),
+		risGiocatoriElenco: $('#ris-giocatori-elenco'),
 		coriandoli: $('#coriandoli'),
+		// Modale giocatori
+		modaleGiocatori: $('#modale-giocatori'),
+		formGiocatori: $('#form-giocatori'),
+		gioNota: $('#gio-nota'),
+		gioElenco: $('#gio-elenco'),
+		gioErrore: $('#gio-errore'),
+		btnGioAggiungi: $('#btn-gio-aggiungi'),
+		btnGioAnnulla: $('#btn-gio-annulla'),
 		// Pannello modifica
 		modaleModifica: $('#modale-modifica'),
 		btnChiudiModifica: $('#btn-chiudi-modifica'),
 		riepilogo: $('#riepilogo'),
+		titoloGiocatori: $('#titolo-giocatori'),
+		elencoGiocatori: $('#elenco-giocatori'),
+		btnCambiaGiocatori: $('#btn-cambia-giocatori'),
 		composizione: $('#composizione'),
 		btnNuova: $('#btn-nuova'),
 		form: $('#form-prova'),
@@ -345,7 +369,13 @@
 				let id = p.id !== undefined && p.id !== null && String(p.id).trim() ? String(p.id) : generaId();
 				if (idVisti.has(id)) id = generaId();
 				idVisti.add(id);
-				return { id, titolo, descrizione: String(p.descrizione ?? '').trim(), categoria };
+				return {
+					id,
+					titolo,
+					descrizione: String(p.descrizione ?? '').trim(),
+					categoria,
+					giocatori: normalizzaNumeroGiocatori(p.giocatori)
+				};
 			})
 			.filter(Boolean);
 	}
@@ -411,6 +441,87 @@
 			stato.prove = emergenza.prove;
 			mostraAvviso('Non riesco a leggere prove.json (apri la pagina da un server web). Uso un set di prove di emergenza.');
 		}
+	}
+
+	/* ----------------------------------------------------------------------
+	   GIOCATORI: salvataggio, scelta a rotazione equa
+	   ---------------------------------------------------------------------- */
+	/** Campo "giocatori" di una prova: intero da 0 (= tutti) a massimoGiocatori. */
+	function normalizzaNumeroGiocatori(valore) {
+		const n = Math.round(Number(valore));
+		return Number.isFinite(n) && n > 0 ? Math.min(n, CONFIG.massimoGiocatori) : 0;
+	}
+
+	/** Testo breve per il numero di giocatori di una prova. */
+	function descriviGiocatori(n) {
+		if (!n) return 'Tutti';
+		return n === 1 ? '1 giocatore' : `${n} giocatori`;
+	}
+
+	function leggiGiocatori() {
+		try {
+			const dati = JSON.parse(localStorage.getItem(CONFIG.chiaveGiocatori) || 'null');
+			if (!dati || !Array.isArray(dati.giocatori)) return;
+			const visti = new Set();
+			const nomi = dati.giocatori
+				.map((n) => String(n ?? '').trim().slice(0, CONFIG.lunghezzaMaxNome))
+				.filter((n) => {
+					const chiave = n.toLocaleLowerCase('it');
+					if (!n || visti.has(chiave)) return false;
+					visti.add(chiave);
+					return true;
+				})
+				.slice(0, CONFIG.massimoGiocatori);
+			if (nomi.length < CONFIG.minimoGiocatori) return;
+			stato.giocatori = nomi;
+			stato.giaScelti = new Set((dati.giaScelti || []).filter((n) => nomi.includes(n)));
+		} catch { /* elenco non valido: verrà richiesto di nuovo */ }
+	}
+
+	function salvaGiocatori() {
+		try {
+			localStorage.setItem(CONFIG.chiaveGiocatori, JSON.stringify({
+				versione: 1,
+				giocatori: stato.giocatori,
+				giaScelti: [...stato.giaScelti]
+			}));
+		} catch { /* l'elenco vale solo finché la pagina resta aperta */ }
+	}
+
+	/** Mescola un array (Fisher–Yates) restituendone una copia. */
+	function mescola(elenco) {
+		const copia = [...elenco];
+		for (let i = copia.length - 1; i > 0; i--) {
+			const j = Math.floor(casuale() * (i + 1));
+			[copia[i], copia[j]] = [copia[j], copia[i]];
+		}
+		return copia;
+	}
+
+	/**
+	 * Sceglie `n` giocatori a caso con ROTAZIONE EQUA: prima chi non è ancora
+	 * stato chiamato; quando tutti hanno giocato, il giro ricomincia.
+	 * Se `n` è maggiore o uguale ai giocatori presenti, tocca a tutti.
+	 */
+	function scegliGiocatori(n) {
+		const tutti = stato.giocatori;
+		if (n >= tutti.length) return mescola(tutti);
+
+		let disponibili = tutti.filter((g) => !stato.giaScelti.has(g));
+		let scelti;
+		if (disponibili.length >= n) {
+			scelti = mescola(disponibili).slice(0, n);
+		} else {
+			// Prendiamo tutti quelli rimasti, poi ricominciamo il giro per completare
+			scelti = mescola(disponibili);
+			stato.giaScelti.clear();
+			disponibili = tutti.filter((g) => !scelti.includes(g));
+			scelti = scelti.concat(mescola(disponibili).slice(0, n - scelti.length));
+		}
+		scelti.forEach((g) => stato.giaScelti.add(g));
+		if (stato.giaScelti.size >= tutti.length) stato.giaScelti.clear();
+		salvaGiocatori();
+		return scelti;
 	}
 
 	/* ----------------------------------------------------------------------
@@ -814,6 +925,7 @@
 			el.risTitolo.textContent = `Nessun ${cat.etichetta.toLowerCase()} in catalogo`;
 			el.risDescrizione.textContent = `Aggiungi almeno una prova nella categoria “${cat.etichetta}” dal pannello ⚙ in alto a destra.`;
 		}
+		mostraGiocatoriScelti(estratta.prova);
 
 		el.modaleRisultato.showModal();
 		el.modaleRisultato.querySelector('.carta').scrollTop = 0;
@@ -823,12 +935,30 @@
 		if (bonus) festeggia();
 	}
 
+	/** Mostra nel pop-up a chi tocca la prova (chip con i nomi, oppure "Tutti!"). */
+	function mostraGiocatoriScelti(prova) {
+		if (!prova || stato.giocatori.length < CONFIG.minimoGiocatori) {
+			el.risGiocatori.hidden = true;
+			return;
+		}
+		const nomi = prova.giocatori ? scegliGiocatori(prova.giocatori) : null;
+		const chip = (testo, classe) => {
+			const li = document.createElement('li');
+			li.textContent = testo;
+			if (classe) li.className = classe;
+			return li;
+		};
+		el.risGiocatoriElenco.replaceChildren(...(nomi ? nomi.map((n) => chip(n)) : [chip('Tutti!', 'chip-tutti')]));
+		el.risGiocatori.hidden = false;
+	}
+
 	/* ----------------------------------------------------------------------
 	   INTERFACCIA PRINCIPALE
 	   ---------------------------------------------------------------------- */
 	function aggiornaStatoPulsanti() {
 		const pochiSpicchi = stato.spicchi.length < CONFIG.minimoSpicchi;
-		el.btnGira.disabled = stato.inGiro || pochiSpicchi;
+		const pochiGiocatori = stato.giocatori.length < CONFIG.minimoGiocatori;
+		el.btnGira.disabled = stato.inGiro || pochiSpicchi || pochiGiocatori;
 		el.btnModifica.disabled = stato.inGiro;
 	}
 
@@ -882,6 +1012,19 @@
 	function popolaSelezioni() {
 		const selCategoria = el.form.elements.categoria;
 		selCategoria.replaceChildren(...CHIAVI_CATEGORIE.map((chiave) => new Option(CATEGORIE[chiave].etichetta, chiave)));
+		const selGiocatori = el.form.elements.giocatori;
+		const opzioni = [new Option('Tutti i giocatori', '0')];
+		for (let n = 1; n <= CONFIG.massimoGiocatori; n++) opzioni.push(new Option(descriviGiocatori(n), String(n)));
+		selGiocatori.replaceChildren(...opzioni);
+	}
+
+	function renderGiocatoriPannello() {
+		el.titoloGiocatori.textContent = `Giocatori (${stato.giocatori.length})`;
+		el.elencoGiocatori.replaceChildren(...stato.giocatori.map((nome) => {
+			const li = document.createElement('li');
+			li.textContent = nome;
+			return li;
+		}));
 	}
 
 	function renderRiepilogo() {
@@ -965,6 +1108,7 @@
 			applicaColoreCategoria(li, prova.categoria);
 			if (prova.id === idInModifica) li.classList.add('in-modifica');
 			li.querySelector('.badge').textContent = cat.etichetta;
+			li.querySelector('.prova-giocatori').textContent = `👥 ${descriviGiocatori(prova.giocatori)}`;
 			li.querySelector('.prova-titolo').textContent = prova.titolo;
 			const descr = li.querySelector('.prova-descrizione');
 			descr.textContent = prova.descrizione || 'Nessuna descrizione';
@@ -977,6 +1121,7 @@
 
 	function renderPannello() {
 		renderRiepilogo();
+		renderGiocatoriPannello();
 		renderComposizione();
 		renderElenco();
 	}
@@ -1010,10 +1155,12 @@
 			campi.titolo.value = prova.titolo;
 			campi.descrizione.value = prova.descrizione;
 			campi.categoria.value = prova.categoria;
+			campi.giocatori.value = String(prova.giocatori);
 		} else {
 			el.titoloForm.textContent = 'Nuova prova';
 			campi.id.value = '';
 			campi.categoria.value = CATEGORIA_RIPIEGO;
+			campi.giocatori.value = '0';
 		}
 		el.form.hidden = false;
 		el.btnNuova.hidden = true;
@@ -1042,7 +1189,8 @@
 		const dati = {
 			titolo,
 			descrizione: campi.descrizione.value.trim(),
-			categoria: campi.categoria.value
+			categoria: campi.categoria.value,
+			giocatori: normalizzaNumeroGiocatori(campi.giocatori.value)
 		};
 		const id = campi.id.value;
 		const esistente = id && stato.prove.find((p) => p.id === id);
@@ -1086,6 +1234,112 @@
 			console.warn(errore);
 			mostraAvviso('Non riesco a leggere prove.json: i dati attuali restano invariati.');
 		}
+	}
+
+	/* ----------------------------------------------------------------------
+	   MODALE GIOCATORI (obbligatorio al primo avvio)
+	   ---------------------------------------------------------------------- */
+	let giocatoriObbligatorio = false;
+
+	function creaRigaGiocatore(nome = '') {
+		const li = document.createElement('li');
+		const input = document.createElement('input');
+		input.type = 'text';
+		input.value = nome;
+		input.maxLength = CONFIG.lunghezzaMaxNome;
+		input.autocomplete = 'off';
+		input.spellcheck = false;
+		input.setAttribute('autocapitalize', 'words');
+		const rimuovi = document.createElement('button');
+		rimuovi.type = 'button';
+		rimuovi.className = 'gio-rimuovi';
+		rimuovi.dataset.azione = 'rimuovi';
+		rimuovi.textContent = '×';
+		li.append(input, rimuovi);
+		return li;
+	}
+
+	/** Aggiorna segnaposto, etichette e limiti min/max dopo ogni aggiunta/rimozione. */
+	function aggiornaRigheGiocatori() {
+		const righe = [...el.gioElenco.children];
+		righe.forEach((li, i) => {
+			const input = li.querySelector('input');
+			input.placeholder = `Giocatore ${i + 1}`;
+			input.setAttribute('aria-label', `Nome giocatore ${i + 1}`);
+			const rimuovi = li.querySelector('button');
+			rimuovi.disabled = righe.length <= CONFIG.minimoGiocatori;
+			rimuovi.setAttribute('aria-label', `Rimuovi giocatore ${i + 1}`);
+		});
+		const pieno = righe.length >= CONFIG.massimoGiocatori;
+		el.btnGioAggiungi.disabled = pieno;
+		el.btnGioAggiungi.textContent = pieno ? `Massimo ${CONFIG.massimoGiocatori} giocatori` : '+ Aggiungi giocatore';
+		el.gioNota.textContent = `${righe.length} giocatori · da ${CONFIG.minimoGiocatori} a ${CONFIG.massimoGiocatori}`;
+	}
+
+	/**
+	 * Apre il pop-up giocatori.
+	 * obbligatorio = true: primo avvio, non si può chiudere senza salvare.
+	 * obbligatorio = false: modifica dal pannello, con i nomi attuali e "Annulla".
+	 */
+	function apriGiocatori(obbligatorio) {
+		giocatoriObbligatorio = obbligatorio;
+		const righe = stato.giocatori.map((n) => creaRigaGiocatore(n));
+		while (righe.length < CONFIG.minimoGiocatori) righe.push(creaRigaGiocatore());
+		el.gioElenco.replaceChildren(...righe);
+		el.gioErrore.textContent = '';
+		el.btnGioAnnulla.hidden = obbligatorio;
+		aggiornaRigheGiocatori();
+		if (!el.modaleGiocatori.open) el.modaleGiocatori.showModal();
+		el.modaleGiocatori.querySelector('.carta').scrollTop = 0;
+		if (obbligatorio) {
+			const primoVuoto = [...el.gioElenco.querySelectorAll('input')].find((i) => !i.value);
+			if (primoVuoto) primoVuoto.focus();
+		}
+	}
+
+	function aggiungiRigaGiocatore() {
+		if (el.gioElenco.children.length >= CONFIG.massimoGiocatori) return;
+		const li = creaRigaGiocatore();
+		el.gioElenco.append(li);
+		aggiornaRigheGiocatori();
+		li.querySelector('input').focus();
+	}
+
+	function erroreGiocatori(messaggio, input) {
+		el.gioErrore.textContent = messaggio;
+		if (input) {
+			input.setAttribute('aria-invalid', 'true');
+			input.focus();
+		}
+	}
+
+	function salvaGiocatoriForm(evento) {
+		evento.preventDefault();
+		const inputs = [...el.gioElenco.querySelectorAll('input')];
+		inputs.forEach((i) => i.removeAttribute('aria-invalid'));
+		const nomi = inputs.map((i) => i.value.trim().replace(/\s+/g, ' '));
+
+		const vuoto = inputs.find((_, k) => !nomi[k]);
+		if (vuoto) return erroreGiocatori('Scrivi un nome in ogni campo (oppure rimuovi quelli vuoti).', vuoto);
+
+		const visti = new Set();
+		for (let k = 0; k < nomi.length; k++) {
+			const chiave = nomi[k].toLocaleLowerCase('it');
+			if (visti.has(chiave)) return erroreGiocatori(`Il nome “${nomi[k]}” è ripetuto: usa nomi diversi.`, inputs[k]);
+			visti.add(chiave);
+		}
+		if (nomi.length < CONFIG.minimoGiocatori || nomi.length > CONFIG.massimoGiocatori) {
+			return erroreGiocatori(`Servono da ${CONFIG.minimoGiocatori} a ${CONFIG.massimoGiocatori} giocatori.`);
+		}
+
+		stato.giocatori = nomi;
+		stato.giaScelti = new Set([...stato.giaScelti].filter((n) => nomi.includes(n)));
+		salvaGiocatori();
+		giocatoriObbligatorio = false;
+		el.modaleGiocatori.close();
+		aggiornaStatoPulsanti();
+		renderGiocatoriPannello();
+		mostraAvviso(`${nomi.length} giocatori pronti ✓`);
 	}
 
 	/* ----------------------------------------------------------------------
@@ -1142,6 +1396,32 @@
 		});
 		el.btnRipristina.addEventListener('click', ripristinaPredefiniti);
 
+		// Modale giocatori
+		el.btnCambiaGiocatori.addEventListener('click', () => apriGiocatori(false));
+		el.btnGioAggiungi.addEventListener('click', aggiungiRigaGiocatore);
+		el.btnGioAnnulla.addEventListener('click', () => el.modaleGiocatori.close());
+		el.formGiocatori.addEventListener('submit', salvaGiocatoriForm);
+		el.gioElenco.addEventListener('click', (e) => {
+			const btn = e.target.closest('[data-azione="rimuovi"]');
+			if (!btn || btn.disabled || el.gioElenco.children.length <= CONFIG.minimoGiocatori) return;
+			btn.closest('li').remove();
+			aggiornaRigheGiocatori();
+		});
+		el.gioElenco.addEventListener('input', (e) => {
+			e.target.removeAttribute('aria-invalid');
+			el.gioErrore.textContent = '';
+		});
+		// Al primo avvio il pop-up non si può chiudere con Esc...
+		el.modaleGiocatori.addEventListener('cancel', (e) => {
+			if (giocatoriObbligatorio) e.preventDefault();
+		});
+		// ...e se il browser lo chiude comunque, lo riapriamo finché non ci sono giocatori validi
+		el.modaleGiocatori.addEventListener('close', () => {
+			if (stato.giocatori.length < CONFIG.minimoGiocatori) {
+				requestAnimationFrame(() => apriGiocatori(true));
+			}
+		});
+
 		// Ridisegno quando cambia la dimensione della ruota (rotazione schermo, ecc.)
 		let richiesta = 0;
 		const ridisegna = () => {
@@ -1177,10 +1457,13 @@
 		aggiornaPulsanteAudio();
 		popolaSelezioni();
 		collegaEventi();
+		leggiGiocatori();
 		await Promise.all([inizializzaDati(), attendiFont()]);
 		calcolaSpicchi();
 		disegnaRuota();
 		aggiornaInterfaccia();
+		// Primo avvio (o elenco non valido): chiediamo i giocatori prima di giocare
+		if (stato.giocatori.length < CONFIG.minimoGiocatori) apriGiocatori(true);
 		// Se il font arriva in ritardo, ridisegniamo con quello giusto
 		if (document.fonts && document.fonts.ready) document.fonts.ready.then(disegnaRuota);
 	}

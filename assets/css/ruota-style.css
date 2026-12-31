@@ -15,23 +15,26 @@
 	--testo: #f3f3ff;
 	--testo-tenue: #a6a6c6;
 
-	/* I 3 accenti neon */
+	/* I 4 accenti neon (3 categorie + giocatori) */
 	--ciano: #00f5d4;
 	--ciano-rgb: 0 245 212;
 	--magenta: #ff2e93;
 	--magenta-rgb: 255 46 147;
 	--oro: #ffd60a;
 	--oro-rgb: 255 214 10;
+	--viola: #b86bff;
+	--viola-rgb: 184 107 255;
 	--rosso-tenue: #ff6b8a;
 
 	--font: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	color-scheme: dark;
 }
 
-/* Colore di categoria (ripiego se lo script non lo imposta) */
+/* Colore di categoria (ripiego se lo script non lo imposta) + tema giocatori */
 [data-categoria='imprevisto'] { --cat: var(--ciano); --cat-rgb: var(--ciano-rgb); }
 [data-categoria='minigioco']  { --cat: var(--magenta); --cat-rgb: var(--magenta-rgb); }
 [data-categoria='bonus']      { --cat: var(--oro); --cat-rgb: var(--oro-rgb); }
+[data-categoria='giocatori']  { --cat: var(--viola); --cat-rgb: var(--viola-rgb); }
 
 /* --------------------------------------------------------------------------
    Base
@@ -408,6 +411,146 @@ button:disabled { cursor: not-allowed; }
 
 .btn-chiudi::after { display: none; }
 
+/* --- Giocatori scelti (pop-up risultato e pannello) --- */
+.ris-giocatori {
+	display: grid;
+	justify-items: center;
+	gap: 8px;
+	margin: -12px 0 28px;
+}
+
+.ris-giocatori[hidden] { display: none; }
+
+.ris-giocatori-etichetta {
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--testo-tenue);
+}
+
+.chip-giocatori {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+}
+
+.chip-giocatori li {
+	padding: 6px 14px;
+	border-radius: 999px;
+	border: 1px solid rgb(var(--cat-rgb) / 0.55);
+	background: rgb(var(--cat-rgb) / 0.12);
+	color: var(--testo);
+	font-weight: 700;
+	font-size: 1.1rem;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+.chip-giocatori li.chip-tutti {
+	color: var(--sfondo);
+	background: var(--cat);
+	box-shadow: 0 0 14px rgb(var(--cat-rgb) / 0.5);
+}
+
+/* Nel pannello le chip sono più piccole */
+.sezione .chip-giocatori { margin-top: 14px; }
+.sezione .chip-giocatori li { font-size: 0.9rem; padding: 4px 12px; }
+.sezione .chip-giocatori:empty { display: none; }
+
+/* --- Modale giocatori (stesso stile del modale risultato) --- */
+.gio-nota {
+	margin: -16px 0 18px;
+	font-size: 0.85rem;
+	color: var(--testo-tenue);
+}
+
+.gio-elenco {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 8px;
+}
+
+.gio-elenco li {
+	display: flex;
+	gap: 8px;
+}
+
+.gio-elenco input {
+	flex: 1;
+	min-width: 0;
+	min-height: 48px;
+	padding: 12px 14px;
+	font-size: 16px; /* evita lo zoom automatico su iOS */
+	color: var(--testo);
+	background: var(--campo);
+	border: 1px solid var(--bordo);
+	border-radius: 12px;
+}
+
+.gio-elenco input:focus-visible {
+	outline: 2px solid var(--cat);
+	outline-offset: 1px;
+	border-color: transparent;
+}
+
+.gio-elenco input[aria-invalid='true'] { border-color: var(--rosso-tenue); }
+
+.gio-rimuovi {
+	flex: none;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border-radius: 12px;
+	border: 1px solid var(--bordo);
+	background: transparent;
+	color: var(--rosso-tenue);
+	font-size: 1.5rem;
+	line-height: 1;
+}
+
+.gio-rimuovi:disabled { opacity: 0.3; }
+
+.modale-giocatori .btn-secondario { margin: 14px 0 10px; }
+.btn-secondario:disabled { opacity: 0.4; }
+
+.gio-errore {
+	margin: 0 0 12px;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--rosso-tenue);
+}
+
+.gio-errore:empty { display: none; }
+
+.gio-azioni {
+	display: flex;
+	gap: 10px;
+	margin-top: 8px;
+}
+
+.gio-azioni .btn-contorno {
+	border-radius: 999px;
+}
+
+.gio-azioni .btn-chiudi {
+	flex: 1;
+	width: auto;
+}
+
+/* Riga prova nel pannello: numero di giocatori coinvolti */
+.prova-giocatori {
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--testo-tenue);
+}
+
 /* Canvas dei coriandoli: sopra la carta, a tutto schermo */
 .coriandoli {
 	position: fixed;
@@ -680,6 +823,10 @@ button:disabled { cursor: not-allowed; }
 }
 
 .btn-largo { width: 100%; }
+
+#btn-cambia-giocatori {
+	margin-bottom: 0;
+}
 
 /* Modulo prova */
 .form-prova {

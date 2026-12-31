@@ -65,6 +65,9 @@
 		<div class="carta">
 			<span class="badge badge-grande" id="ris-badge">IMPREVISTO</span>
 			<h2 class="ris-titolo" id="ris-titolo">Titolo</h2>
+			<div class="ris-giocatori" id="ris-giocatori" data-categoria="giocatori" hidden>
+				<ul class="chip-giocatori" id="ris-giocatori-elenco"></ul>
+			</div>
 			<p class="ris-descrizione" id="ris-descrizione">Descrizione</p>
 			<form method="dialog">
 				<button type="submit" class="btn-gira btn-chiudi" autofocus>CHIUDI</button>
@@ -76,13 +79,20 @@
 	<dialog id="modale-modifica" class="modale modale-modifica" aria-labelledby="titolo-modifica">
 		<div class="pannello">
 			<header class="pannello-testa">
-				<h2 id="titolo-modifica">Modifica prove</h2>
+				<h2 id="titolo-modifica">Impostazioni</h2>
 				<button type="button" id="btn-chiudi-modifica" class="icona-btn" aria-label="Chiudi pannello">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
 				</button>
 			</header>
 
 			<div class="pannello-corpo">
+				<!-- Giocatori della serata -->
+				<section class="sezione" aria-labelledby="titolo-giocatori">
+					<h3 id="titolo-giocatori" class="riepilogo">Giocatori</h3>
+					<ul class="chip-giocatori" id="elenco-giocatori" data-categoria="giocatori"></ul>
+					<button type="button" id="btn-cambia-giocatori" class="btn-secondario btn-largo">Cambia giocatori</button>
+				</section>
+
 				<p class="riepilogo" id="riepilogo"></p>
 
 				<!-- Composizione della ruota: quanti spicchi per categoria -->
@@ -116,6 +126,11 @@
 						<select name="categoria"></select>
 					</label>
 
+					<label>
+						Giocatori coinvolti (scelti a caso)
+						<select name="giocatori"></select>
+					</label>
+
 					<div class="form-azioni">
 						<button type="button" id="btn-annulla" class="btn-contorno">Annulla</button>
 						<button type="submit" class="btn-primario">Salva prova</button>
@@ -132,11 +147,29 @@
 		</div>
 	</dialog>
 
+	<!-- ===================== MODALE GIOCATORI ===================== -->
+	<!-- Stesso stile del modale risultato; obbligatorio al primo avvio -->
+	<dialog id="modale-giocatori" class="modale modale-risultato modale-giocatori" data-categoria="giocatori" aria-labelledby="gio-titolo">
+		<form class="carta" id="form-giocatori" novalidate>
+			<span class="badge badge-grande">GIOCATORI</span>
+			<h2 class="ris-titolo" id="gio-titolo">Chi gioca stasera?</h2>
+			<p class="gio-nota" id="gio-nota"></p>
+			<ol class="gio-elenco" id="gio-elenco"></ol>
+			<button type="button" id="btn-gio-aggiungi" class="btn-secondario btn-largo">+ Aggiungi giocatore</button>
+			<p class="gio-errore" id="gio-errore" role="alert"></p>
+			<div class="gio-azioni">
+				<button type="button" id="btn-gio-annulla" class="btn-contorno">Annulla</button>
+				<button type="submit" class="btn-gira btn-chiudi">SALVA</button>
+			</div>
+		</form>
+	</dialog>
+
 	<!-- Modello per una riga dell'elenco prove -->
 	<template id="tpl-prova">
 		<li class="prova-item">
 			<div class="prova-testa">
 				<span class="badge"></span>
+				<span class="prova-giocatori"></span>
 			</div>
 			<p class="prova-titolo"></p>
 			<p class="prova-descrizione"></p>
